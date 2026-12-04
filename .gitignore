@@ -1,0 +1,23 @@
+# Raw dataset (14 GB): download it yourself, see README
+data/
+
+# Feature tables: rebuilt by build_features.m, build_features_v2.m, build_cycle_features.m
+features/
+features_v2/
+features_v3/
+
+# Large result arrays and caches: rebuilt by the analysis scripts
+# (the printouts results/*.txt and the figures stay tracked)
+results/*.mat
+results/*_cache/
+results/**/*.mat
+archive/**/*.mat
+
+# The app model is needed by the app, so it is tracked
+!app/exhaustion_model.mat
+
+# Office lock files and MATLAB temporary files
+~$*
+*.asv
+*.autosave
+slprj/
