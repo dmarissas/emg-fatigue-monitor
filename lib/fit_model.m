@@ -1,8 +1,11 @@
-function mdl = fit_model(spec, X, y, levels)
+function mdl = fit_model(spec, X, y, levels, wExtra)
 %FIT_MODEL  Train one classifier from MODEL_GRID on inputs X and levels y.
-%   mdl = fit_model(spec, X, y, levels)
+%   mdl = fit_model(spec, X, y, levels, wExtra)
 %     spec    one entry of MODEL_GRID (fields family, name, opt)
 %     X       n x p inputs (EMG only), y n x 1 levels, levels e.g. [0 1 2]
+%     wExtra  optional n x 1 row weights that multiply the balanced class
+%             weights (Step N8 personalised model); used by LogisticL2 and
+%             Forest only. Default: all ones.
 %   Every family uses equal class priors or balanced class weights, so no
 %   level is favoured because it has more windows. Inputs are standardised
 %   with the training mean and SD where the method is sensitive to scale.
@@ -15,6 +18,11 @@ function mdl = fit_model(spec, X, y, levels)
     cnt = arrayfun(@(c) sum(y == c), levels);
     w = zeros(size(y));
     for c = 1:K, w(y == levels(c)) = numel(y)/(K*max(cnt(c), 1)); end   % balanced weights, mean 1
+    hasExtra = nargin >= 5 && ~isempty(wExtra);
+    if hasExtra
+        assert(any(strcmp(spec.family, {'LogisticL2', 'Forest'})), 'fit_model: wExtra only for LogisticL2 and Forest');
+        w = w.*wExtra(:);
+    end
     o = spec.opt;
     switch spec.family
         case 'LDA-hand'
@@ -37,8 +45,15 @@ function mdl = fit_model(spec, X, y, levels)
             mdl.m = fitctree(Z, y, 'MaxNumSplits', o.splits, 'MinLeafSize', 50, 'Prior', 'uniform', 'ClassNames', levels);
         case 'Forest'
             t = templateTree('MinLeafSize', o.leaf, 'NumVariablesToSample', ceil(sqrt(size(X, 2))), 'Reproducible', true);
-            mdl.m = fitcensemble(Z, y, 'Method', 'Bag', 'NumLearningCycles', o.nTrees, 'Learners', t, ...
-                'Prior', 'uniform', 'ClassNames', levels);
+            if hasExtra
+                % per-class weights are rescaled to the uniform prior by fitcensemble, so the
+                % balanced part of w has no extra effect; wExtra shifts weight between rows
+                mdl.m = fitcensemble(Z, y, 'Method', 'Bag', 'NumLearningCycles', o.nTrees, 'Learners', t, ...
+                    'Prior', 'uniform', 'ClassNames', levels, 'Weights', w);
+            else
+                mdl.m = fitcensemble(Z, y, 'Method', 'Bag', 'NumLearningCycles', o.nTrees, 'Learners', t, ...
+                    'Prior', 'uniform', 'ClassNames', levels);
+            end
         case 'Boost'
             t = templateTree('MaxNumSplits', o.splits, 'Reproducible', true);
             mdl.m = fitcensemble(Z, y, 'Method', 'AdaBoostM2', 'NumLearningCycles', o.cycles, 'LearnRate', o.rate, ...

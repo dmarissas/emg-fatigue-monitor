@@ -4,10 +4,6 @@ function [tc, mnf, mdf, r] = window_features(y, fs, P)
 %   into windows of P.winSec seconds with P.overlap overlap and returns, per
 %   window, the centre time tc (s, from the first sample), the mean and
 %   median frequency (Hz) of the power spectrum inside P.band, and the RMS.
-%
-%   The spectrum comes from EMG_SPECTRUM and the frequencies from MEAN_FREQ
-%   and MEDIAN_FREQ (HW3 functions), so the project uses the course's own
-%   methods.
 
     y = y(:);
     win = round(P.winSec*fs);

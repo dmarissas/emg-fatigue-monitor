@@ -1,0 +1,10 @@
+test_mlapp  05-Dec-2026 21:28:35
+D:\NCKU\Master\SEMESTER 2\MEDICAL COMPUTER\FINAL PROJECT\app\EMGFatigueMonitorApp.mlapp
+
+A. App Designer loader: OK (16 components at the layout-table Positions, 4 callbacks + startupFcn)
+B. after Load: "Measuring personal baseline (2 of 20 s)"
+   played 191 s of recording in 4.3 s at x60
+   end: "WARNING: exhaustion likely within the next few minutes (warning score 0.52, alarm since 125 s) | Recording ended at 191 s: alarm came 66 s before the end"
+C. closed, no timer left
+
+all checks passed

@@ -1,73 +1,104 @@
 # EMG Fatigue Monitor: warning before exhaustion from surface EMG
 
-MATLAB code for an NCKU Medical Computer final project (2026). The goal is to warn a person **before exhaustion** (task failure) from surface EMG, including during an exercise the model has never seen. The code ends in an App Designer app, the **EMG Fatigue Monitor**, that replays a recording as if it were live.
+NCKU Medical Computer final project. Team: [names]
 
-## Main result
+**Goal:** warn before exhaustion (task failure) from surface EMG, also for exercises the model has never seen.
 
-Dataset: Cerqueira et al. (2024), 13 healthy adults, 12 dynamic arm trials each (6 movements × 2 arms), every trial to exhaustion; 4 muscles at 1259 Hz. 145 trials used.
+**Dataset:** Cerqueira et al. 2024 (Sensors 24:8081). 13 subjects, 12 dynamic arm trials each (6 movements × 2 arms), all to exhaustion. Four muscles (biceps brachii BB, anterior deltoid DA, medial deltoid DM, posterior deltoid DP) recorded at 1259 Hz.
 
-The model is ridge logistic regression on 22 EMG inputs: the target muscle plus the mean of the three helper muscles, relative to the trial's first 20 s and averaged over the last 15 s. Elapsed time is never an input. Every second it gives the probability that exhaustion is less than 60 s away. Scores are per subject (leave one subject out).
+**Main result** (`results/stepN6b_newex.txt`): for an exercise the model has never seen, the EMG warning reaches a per-subject AUC of 0.708. Elapsed time reaches 0.518 (D +0.190, 95% CI [+0.116, +0.269], exact sign-flip p = 0.0005; EMG better in 12 of 13 subjects). The alarm fires a median of 134 s before exhaustion: a "1–3 minutes left" warning.
 
-| Test | EMG | Time-based reference | Per-subject difference |
-|---|---|---|---|
-| Known exercise (EMG + exercise vs time + exercise) | AUC 0.73 | 0.72 | −0.025, p = 0.12 (equal) |
-| **New exercise** (leave one movement type and one subject out) | **AUC 0.71** | **0.52** | **+0.19 [0.12, 0.27], p = 0.0005, EMG better in 12 of 13** |
+## What is in this folder
 
-With a known exercise, EMG warns as well as a timer that knows that exercise's typical duration. On an exercise it has never seen, EMG still works while the timer drops to chance.
-
-## Requirements
-
-- MATLAB R2026a (the `.mlapp` was saved with R2026a; the code version of the app and the analysis scripts should run on recent releases)
-- Signal Processing Toolbox, Statistics and Machine Learning Toolbox
-
-## Data (not included)
-
-Download the dataset from Zenodo (record 14182446, CC BY 4.0): Cerqueira SM, Vilas Boas R, Figueiredo J, Santos CP (2024), *Sensors* 24(24):8081. Unzip it so the folders are:
-
-```
-data/cerqueira/emg/sEMG_data/subject_<N>/trial_<T>.csv
-data/cerqueira/emg/sEMG_data/subject_<N>/MVC/subject_<N>_MVC_<side>_<MUSCLE>.csv
-data/cerqueira/labels/self_perceived_fatigue_index/subject_<N>/Trial_<T>.csv
-```
-
-Paths are set in `lib/fatigue_params.m`. Create the output folders once: `results/figures/`.
-
-## Run the app
-
-The trained model `app/exhaustion_model.mat` is included, so the app needs only the raw data.
-
-```matlab
-cd app
-EMGFatigueMonitorApp        % App Designer version
-% or: EMG_Fatigue_Monitor   % the same app written in code
-```
-
-Choose a subject and trial, model "held-out (honest)", speed x5, then Load and Play. In held-out mode each recording is scored by a model trained without that subject and without that movement type, so the demo shows the honest new-exercise result. Example: subject 5, trial 5 (biceps curl) gives an alarm at 125 s, 66 s before exhaustion.
-
-## Run the analysis
-
-From the project folder, `matlab -batch "<script>"`, in this order:
-
-| Order | Script | Output |
-|---|---|---|
-| 1 | `build_features.m` | `features/` (MNF, MDF, RMS per 2 s window) |
-| 2 | `build_features_v2.m` | `features_v2/` (extra spectral and time features) |
-| 3 | `build_cycle_features.m` | `features_v3/` (repetitions, per-window indices) |
-| 4 | `analysis_descriptive.m`, `analysis_fatigue_phases.m` | Step 2 and 2b (F1–F5, F19) |
-| 5 | `analysis_stepN0_reliability.m` … `analysis_stepN4_jasa.m` | supporting steps N0–N4 (F22–F26) |
-| 6 | `classify_exhaustion.m` | **N6: known exercise (F28)** |
-| 7 | `classify_exhaustion_newex.m` | **N6b: new exercise (F29)** |
-| 8 | `save_exhaustion_model.m` | `app/exhaustion_model.mat` |
-| 9 | `test_app_logic.m` | the app reproduces N6b exactly |
-| 10 | `make_app_layout.m`, then `test_mlapp.m` | layout table of the app; the `.mlapp` opens and runs |
-| — | `classify_svm.m`, `classify_by_exercise.m`, `analysis_3class_errors.m` | earlier self-report classifier (for reference) |
-
-Each script writes a printout to `results/<step>.txt` and its figure to `results/figures/`. The rules of every analysis were fixed before it ran and are written in each script's header comment.
-
-## Folders
-
-| Folder | Contents |
+| Folder / file | Contents |
 |---|---|
-| root | analysis, build and test scripts |
-| `lib/` | shared functions; all settings in `lib/fatigue_params.m` |
-| `app/` | app logic `fm_*.m`, `EMG_Fatigue_Monitor.m`, `EMGFatigueMonitorApp.mlapp`, `exhaustion_model.mat` |
+| `lib/` | Shared functions: loading, filtering, features, model inputs, model |
+| `app/` | The App Designer app (`EMGFatigueMonitorApp.mlapp`), the same app in code (`EMG_Fatigue_Monitor.m`), its logic (`fm_*.m`) and the trained model (`exhaustion_model.mat`) |
+| `build_features.m`, `build_features_v2.m` | Build the feature tables from the raw data |
+| `classify_exhaustion.m`, `classify_exhaustion_newex.m` | The two main analyses (known exercise, new exercise) |
+| `save_exhaustion_model.m` | Trains the app model |
+| `test_app_logic.m` | Checks that the app reproduces the analysis exactly |
+| `features/`, `features_v2/` | Ready-made feature tables (all 13 subjects), so the analyses run without the raw data |
+| `data/cerqueira/` | **One raw demo trial only** (subject 5, trial 5, with its MVC recordings and labels), for the app demo |
+| `results/` | Printouts of the main analyses and the app tests; `figures/` holds the key figures |
+
+The full raw dataset (about 13 GB) is not included. To rebuild everything from raw data, download the Cerqueira 2024 dataset and put it in `data/cerqueira/`, with the same folder layout as the demo trial: `emg/sEMG_data/subject_N/trial_M.csv`, `emg/sEMG_data/subject_N/MVC/`, `labels/self_perceived_fatigue_index/subject_N/`.
+
+## Pipeline
+
+```
+raw EMG (4 muscles, 1259 Hz)                       lib/load_trial.m, lib/load_mvc.m
+  -> filter: Butterworth band-pass 20-450 Hz
+     + band-stop 48-52 Hz, zero-phase (filtfilt)   lib/bandfilt.m
+  -> 2 s windows, 50% overlap (one per second)     lib/window_features.m
+  -> per window and muscle:
+       set A: MNF, MDF, RMS, RMS %MVC              lib/window_features.m, emg_spectrum.m, mean_freq.m, median_freq.m
+       set B: Welch MNF/MDF, FI5, band ratio,
+              spectral entropy, WL, ZC             lib/window_features2.m
+  -> relative to the trial's own first 20 s        lib/trial_features.m
+  -> 22 model inputs: target muscle + mean of the
+     3 helper muscles, 15 s trailing mean          lib/clf_inputs.m ('all+v2')
+  -> ridge logistic regression (lambda 1e-4,
+     balanced class weights)                       lib/fit_model.m, lib/predict_model.m
+  -> warning score (trained on "the trial ends within 60 s"),
+     15 s trailing mean
+  -> alarm when the score >= 0.5 (stays on)
+```
+
+Rules that hold everywhere:
+- Elapsed time is never a model input.
+- Means use only past data, so the app can run live.
+- Testing is always on held-out subjects. In the main analysis, the held-out subject's exercise is also left out of training.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `lib/fatigue_params.m` | All settings: paths, filter band, window length, feature names, model settings |
+| `lib/load_trial.m` | Reads one trial: raw EMG of the 4 muscles, time, self-report labels |
+| `lib/load_mvc.m` | MVC reference amplitude per muscle (for RMS as %MVC) |
+| `lib/bandfilt.m` | Zero-phase band-pass + mains band-stop filter |
+| `lib/emg_spectrum.m`, `mean_freq.m`, `median_freq.m` | Power spectrum of a window, and its mean and median frequency |
+| `lib/window_features.m` | 2 s / 50% windows: MNF, MDF, RMS |
+| `lib/window_features2.m` | Extra features per window (set B) |
+| `lib/trial_features.m` | Features of one trial, all muscles, made relative to the first 20 s |
+| `lib/emg_envelope.m`, `MA.m` | EMG envelope (used by the app display) |
+| `lib/clf_inputs.m` | Builds the 22 model inputs with the 15 s trailing mean |
+| `lib/fit_model.m`, `predict_model.m` | Fit and apply the model. The final model uses the 'LogisticL2' family (ridge logistic). The other families, and `lda_train.m` / `lda_predict.m`, were used in earlier comparisons. |
+| `build_features.m` | Builds `features/features_all.mat` (set A) for all trials |
+| `build_features_v2.m` | Builds `features_v2/features_v2.mat` (set B) |
+| `classify_exhaustion.m` | Known exercise (Step N6): EMG + exercise type vs time + exercise type (figure F28) |
+| `classify_exhaustion_newex.m` | New exercise (Step N6b, **main result**): leave one subject out × leave one movement type out (figure F29) |
+| `save_exhaustion_model.m` | Fits the final model on all 13 subjects, plus 78 held-out models for fair demos; saves `app/exhaustion_model.mat` |
+| `test_app_logic.m` | Checks that the app gives exactly the N6b numbers and that live playback equals offline |
+| `app/fm_params.m`, `fm_load_trial.m`, `fm_prepare.m`, `fm_step.m` | App logic: settings, load a recording, compute everything window by window, what to show at each second |
+
+## How to run
+
+Needs MATLAB R2026a (or close) with the Signal Processing Toolbox and the Statistics and Machine Learning Toolbox. Open MATLAB in this folder, or run from a terminal in this folder with `matlab -batch "name"`.
+
+**With this folder as it is (no full dataset):**
+1. **App demo:** open `app/EMGFatigueMonitorApp.mlapp` in App Designer and press Run. Choose subject 5, trial 5, press Load, then Play. The warning score rises and the alarm comes before the end of the recording.
+2. `classify_exhaustion` writes `results/stepN6_exhaustion.txt` and F28.
+3. `classify_exhaustion_newex` writes `results/stepN6b_newex.txt` and F29. Expected: per-subject AUC EMG 0.708 vs time 0.518, p = 0.0005.
+4. `save_exhaustion_model` rewrites `app/exhaustion_model.mat` and `results/exhaustion_model_check.txt`.
+
+**With the full dataset in `data/cerqueira/`:**
+- `build_features`, then `build_features_v2`, rebuild the feature tables. This takes long, because they read all 13 GB.
+- `test_app_logic` checks the app against the analysis on 6 trials. Its log from our run is `results/test_app_logic.txt`.
+
+## Results and figures included
+
+- **Printouts:**
+  - `results/stepN6_exhaustion.txt` (known exercise);
+  - `results/stepN6b_newex.txt` (new exercise, main result);
+  - `results/exhaustion_model_check.txt` (app model);
+  - `results/test_app_logic.txt` and `results/test_mlapp.txt` (app tests).
+- **Figures:**
+  - F28 known exercise;
+  - F29 new exercise;
+  - F30 app screenshots;
+  - F32 App Designer app;
+  - F37 pipeline flowchart of the whole project;
+  - F41 flowchart of the final model only (F42 testing design, if present);
+  - F38 alarm timing vs the self-report.

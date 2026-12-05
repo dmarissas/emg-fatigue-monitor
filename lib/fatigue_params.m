@@ -7,6 +7,10 @@ function P = fatigue_params()
     here = fileparts(mfilename('fullpath'));
     P.proj    = fileparts(here);                                  % FINAL PROJECT folder
     P.root    = fullfile(P.proj, 'data', 'cerqueira');
+    % if this folder has no data/cerqueira of its own (e.g. a copy of the code
+    % placed next to the project), use the one in the folder one level up
+    up = fullfile(fileparts(P.proj), 'data', 'cerqueira');
+    if ~isfolder(P.root) && isfolder(up), P.root = up; end
     P.emgDir  = fullfile(P.root, 'emg', 'sEMG_data');
     P.labDir  = fullfile(P.root, 'labels', 'self_perceived_fatigue_index');
     P.featDir = fullfile(P.proj, 'features');
@@ -26,7 +30,7 @@ function P = fatigue_params()
     P.baseSec  = 20;            % baseline period for the relative features (s)
     P.mvcWin   = 0.5;           % moving-RMS window for the MVC reference (s)
     P.flatRMS  = 1e-7;          % windows with RMS below this (V) count as a flat sensor
-    P.minCoverage = 0.9;        % trials whose EMG covers less of the labelled time are excluded
+    P.minCoverage = 0.9;        % trials whose EMG covers less of the labeled time are excluded
 
     P.featNames = {'MNF', 'MDF', 'RMS', 'RMSmvc', 'MNFrel', 'MDFrel', 'RMSrel'};
 
@@ -41,8 +45,8 @@ function P = fatigue_params()
     % classifier (Step 3) and app (Step 4)
     P.clf.featSmoothSec = 15;           % trailing mean of the EMG inputs (s), causal
     P.clf.voteSec       = 15;           % trailing mean of the model output (s), causal (probabilities in N6/N6b and the app)
-    P.clf.kGrid         = [15 45 135 405];% k-NN neighbour counts (old model search, archived; not used now)
-    P.clf.knnStep       = 3;            % keep every 3rd training window when fitting (neighbouring windows overlap 50%)
+    P.clf.kGrid         = [15 45 135 405];% k-NN neighbor counts (old model search, archived; not used now)
+    P.clf.knnStep       = 3;            % keep every 3rd training window when fitting (neighboring windows overlap 50%)
     P.clf.levels        = [0 1 2];      % reported fatigue levels
     P.clf.tauGrid       = [0.02 0.05 0.1 0.2 0.5 1];   % state-filter exponents (Step 3b, archived; not used now)
     P.clf.histSec       = 60;           % for lib/emg_history.m (Step 3d, archived; not used now)
@@ -55,9 +59,9 @@ function P = fatigue_params()
     P.cyc.envFs      = 20;           % envelope sampling rate for the period search (Hz)
     P.cyc.periodLim  = [1.5 9];      % allowed movement period (s)
     P.cyc.minDist    = 0.6;          % minimum burst distance, as a fraction of the period
-    P.cyc.normSec    = 30;           % running median used to normalise the envelope (s)
-    P.cyc.minProm    = 0.3;          % minimum burst prominence on the normalised envelope
-    P.cyc.winSec     = 1;            % analysis window centred on each burst peak (s)
+    P.cyc.normSec    = 30;           % running median used to normalize the envelope (s)
+    P.cyc.minProm    = 0.3;          % minimum burst prominence on the normalized envelope
+    P.cyc.winSec     = 1;            % analysis window centered on each burst peak (s)
     P.cyc.baseN      = 5;            % first bursts as reference (not used: Step N0 uses the first 15 s instead)
     P.cyc.slideSec   = [2 4];        % sliding windows (s) kept for comparison, 50% overlap
     P.cyc.idxNames   = {'MNF', 'MDF', 'FI5', 'RMS'};

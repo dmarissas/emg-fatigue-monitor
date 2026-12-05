@@ -1,6 +1,6 @@
-function [X, names] = clf_inputs(Xfeat, target, t, trialId, setName, P, X2)
+function [X, names] = clf_inputs(Xfeat, target, t, trialId, setName, P, X2, smoothSec)
 %CLF_INPUTS  Classifier input matrix for one feature set.
-%   [X, names] = clf_inputs(Xfeat, target, t, trialId, setName, P, X2)
+%   [X, names] = clf_inputs(Xfeat, target, t, trialId, setName, P, X2, smoothSec)
 %     Xfeat    n x 28 window features from TRIAL_FEATURES (7 per muscle,
 %              order P.featNames, muscles BB, DA, DM, DP)
 %     target   n x 1 index of the trained muscle (1..4)
@@ -19,6 +19,8 @@ function [X, names] = clf_inputs(Xfeat, target, t, trialId, setName, P, X2)
 %              'all+v2+time'  'all+v2' plus log time
 %     X2       n x 56 extra features from TRIAL_FEATURES (W.X2); only needed
 %              for the 'v2' sets
+%     smoothSec optional length of the trailing input mean (s); default
+%              P.clf.featSmoothSec (15 s). Step N8 also tries 30 and 60 s.
 %
 %   EMG inputs are averaged over the last P.clf.featSmoothSec seconds of
 %   their own trial (trailing window, so only past data is used and the
@@ -39,6 +41,7 @@ function [X, names] = clf_inputs(Xfeat, target, t, trialId, setName, P, X2)
     useV2   = any(strcmp(setName, {'v2', 'v2+time', 'all+v2', 'all+v2+time'}));
     useMVC  = any(strcmp(setName, {'v2', 'v2+time'}));
     useTime = any(strcmp(setName, {'time', 'all+time', 'v2+time', 'all+v2+time'}));
+    if nargin >= 8 && ~isempty(smoothSec), P.clf.featSmoothSec = smoothSec; end
     n = numel(t);
     X = zeros(n, 0); names = {};
 

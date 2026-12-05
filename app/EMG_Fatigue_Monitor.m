@@ -5,7 +5,7 @@ function app = EMG_Fatigue_Monitor(varargin)
 %
 %   Panels: (1) filtered EMG of the target muscle with its envelope,
 %   (2) MNF/MDF of the target muscle and MNF of the other muscles as % of the
-%   first 20 s (personal fatigue trend), (3) P(exhaustion within 60 s) with
+%   first 20 s (personal fatigue trend), (3) the exhaustion warning score with
 %   the 0.5 alarm line, plus a status lamp.
 %   All computing is in fm_load_trial, fm_prepare and fm_step (tested by
 %   test_app_logic.m); this file only draws. The App Designer version
@@ -48,7 +48,7 @@ function app = EMG_Fatigue_Monitor(varargin)
     ax3 = uiaxes(fig, 'Position', [15 15 1150 210], 'Tag', 'ProbAxes');
     title(ax1, 'Target muscle EMG (filtered) and envelope'); xlabel(ax1, 'time (s)'); ylabel(ax1, 'mV');
     title(ax2, 'Personal fatigue trend (% of the first 20 s, 15 s mean)'); xlabel(ax2, 'time (s)'); ylabel(ax2, '% of start');
-    title(ax3, 'P(exhaustion within 60 s), EMG only'); xlabel(ax3, 'time (s)'); ylabel(ax3, 'probability');
+    title(ax3, 'Exhaustion warning score, EMG only (trained on "ends within 60 s")'); xlabel(ax3, 'time (s)'); ylabel(ax3, 'warning score');
 
     tmr = timer('ExecutionMode', 'fixedRate', 'Period', 0.1, 'TimerFcn', @(~, ~) tick(), 'BusyMode', 'drop');
     fig.CloseRequestFcn = @(~, ~) closeApp();

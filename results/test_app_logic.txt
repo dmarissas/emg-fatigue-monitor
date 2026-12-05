@@ -1,0 +1,11 @@
+test_app_logic  2026-12-05 21:27
+A  S1  T1  shoulder flexion (target DA)       R arm:   75 windows (0 extra in app), max |dP| = 0.0e+00, lead 43 s  OK
+A  S4  T4  shoulder extension (target DP)     L arm:   67 windows (0 extra in app), max |dP| = 0.0e+00, lead 64 s  OK
+A  S13 T5  biceps curl (target BB)            R arm:  196 windows (0 extra in app), max |dP| = 0.0e+00, lead 100 s  OK
+A  S7  T8  shoulder abduction (target DM)     L arm:  151 windows (0 extra in app), max |dP| = 0.0e+00, lead NaN s  OK
+A  S9  T9  compound (anterior) (target DA)    R arm: 1325 windows (0 extra in app), max |dP| = 0.0e+00, lead 332 s  OK
+A  S12 T12 compound (posterior) (target DP)   L arm:  283 windows (0 extra in app), max |dP| = 0.0e+00, lead 176 s  OK
+B  S9 T9 cut at 808 of 1346 s: 784 earlier windows, max |dP| = 8.9e-13, max |dTrend| = 4.1e-11  OK
+C  fm_step: baseline until 20 s, alarm at 1014 s, last message: "WARNING: exhaustion likely within the next few minutes (warning score 0.82, alarm since 1014 s) | Recording ended at 1346 s: alarm came 332 s before the end"  OK
+D  full model runs; mean P full 0.373 vs held-out 0.398  OK
+All app logic checks passed.
