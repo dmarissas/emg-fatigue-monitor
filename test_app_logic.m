@@ -3,8 +3,8 @@
 % App Designer window. Stops with an error at the first failed check.
 %   A  The app reproduces the analysis: on six trials (all six movement
 %      types, right and left arm, one trial with a flat-sensor window) the
-%      'heldout' mode gives the same smoothed P(exhaustion within 60 s) and
-%      the same alarm lead as Step N6b (results/stepN6b_newex.mat).
+%      'heldout' mode gives the same smoothed fatigue score and the same
+%      alarm lead as the final test (results/final_warning.mat).
 %   B  Live = offline: preparing only the first 60% of a recording gives the
 %      same values for every window that ends at least 3 s before the cut.
 %   C  fm_step uses windows 1..i only and its status follows the rules
@@ -16,28 +16,28 @@ here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here, 'app'));
 P = fm_params();
 L = load(P.app.modelFile); model = L.model;
-N6b = load(fullfile(P.resDir, 'stepN6b_newex.mat'), 'RES', 'key', 't', 'trials');
-RES = N6b.RES(1);
+FW = load(fullfile(P.resDir, 'final_warning.mat'), 'RES', 'key', 't', 'trials');
+RES = FW.RES(1);
 fid = fopen(fullfile(P.resDir, 'test_app_logic.txt'), 'w');
 out = @(varargin) [fprintf(varargin{:}), fprintf(fid, varargin{:})];
 out('test_app_logic  %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm')));
 
-%% A: same numbers as Step N6b
+%% A: same numbers as the final test
 cases = [1 1; 4 4; 13 5; 7 8; 9 9; 12 12];   % subject, trial (types 1..6; S13 T5 has a flat window)
 for c = 1:size(cases, 1)
     s = cases(c, 1); tr = cases(c, 2); kk = s*100 + tr;
-    assert(any(N6b.trials == kk), 'S%d T%d is not in the main set', s, tr);
+    assert(any(FW.trials == kk), 'S%d T%d is not in the main set', s, tr);
     D = fm_load_trial(s, tr, P);
     R = fm_prepare(D, model, 'heldout', P);
-    r = N6b.key == kk; tRef = N6b.t(r); psRef = RES.PS(r, 1);
+    r = FW.key == kk; tRef = FW.t(r); psRef = RES.PS(r, 1);
     tApp = R.tc(R.ready); psApp = R.ps(R.ready);
     [ok, loc] = ismember(round(tRef, 6), round(tApp, 6));
     assert(all(ok), 'S%d T%d: %d analysis windows missing in the app', s, tr, nnz(~ok));
     d = max(abs(psApp(loc) - psRef));
-    assert(d < 1e-9, 'S%d T%d: smoothed P differs from N6b by %.2g', s, tr, d);
-    leadRef = RES.lead(N6b.trials == kk, 1);
-    assert(isequaln(round(R.lead, 6), round(leadRef, 6)), 'S%d T%d: lead %.1f vs N6b %.1f', s, tr, R.lead, leadRef);
-    out('A  S%-2d T%-2d %-34s %s arm: %4d windows (%d extra in app), max |dP| = %.1e, lead %s s  OK\n', ...
+    assert(d < 1e-9, 'S%d T%d: smoothed score differs from the final test by %.2g', s, tr, d);
+    leadRef = RES.lead(FW.trials == kk, 1);
+    assert(isequaln(round(R.lead, 6), round(leadRef, 6)), 'S%d T%d: lead %.1f vs final test %.1f', s, tr, R.lead, leadRef);
+    out('A  S%-2d T%-2d %-34s %s arm: %4d windows (%d extra in app), max |d score| = %.1e, lead %s s  OK\n', ...
         s, tr, D.typeName, D.side, numel(tRef), numel(tApp) - numel(tRef), d, num2str(R.lead, '%.0f'));
 end
 
@@ -77,7 +77,7 @@ out('C  fm_step: baseline until %.0f s, alarm %s, last message: "%s"  OK\n', Rf.
 %% D: full model
 Rfull = fm_prepare(D, model, 'full', P);
 assert(isequal(Rfull.tc, Rf.tc) && any(abs(Rfull.ps(Rf.ready) - Rf.ps(Rf.ready)) > 1e-6), 'D: full mode');
-out('D  full model runs; mean P full %.3f vs held-out %.3f  OK\n', mean(Rfull.ps, 'omitnan'), mean(Rf.ps, 'omitnan'));
+out('D  full model runs; mean score full %.3f vs held-out %.3f  OK\n', mean(Rfull.ps, 'omitnan'), mean(Rf.ps, 'omitnan'));
 out('All app logic checks passed.\n');
 fclose(fid);
 

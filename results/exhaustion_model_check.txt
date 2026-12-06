@@ -1,17 +1,17 @@
-Saved app/exhaustion_model.mat (2026-12-03 12:52)
-E3 EMG only (22 inputs) | ridge logistic, lambda 1e-4 | P(exhaustion within 60 s), 15 s trailing mean, alarm at 0.5 (latched)
-Trained on one in every 3 of 41832 windows (t >= 20 s), 145 trials, 13 subjects (Cerqueira main set); positives 20.4%
-Reloaded model = fitted model: max |dP| = 0
-In-sample AUC (optimistic, not the result): pooled 0.755; honest N6b new-exercise per-subject 0.708, pooled 0.682
-In-sample alarm: useful (20-180 s) 51%, too early 26%, late/missed 23%, median lead 111 s
-Standardised weights (largest first; positive = raises P(exhaustion)):
-  T_MNFwrel      -1.582
-  H_MNFwrel      -0.914
-  H_SpEntrel     +0.871
-  T_MDFwrel      +0.738
-  T_FI5rel       -0.604
-  T_MDFrel       -0.491
-  H_logRMSrel    +0.483
-  H_WLrel        -0.384
-  T_WLrel        -0.317
-  T_MNFrel       +0.305
+Saved app/exhaustion_model.mat (2026-12-06 18:22)
+EMG only, 8 inputs | k-means, 2 fatigue states found without labels | score = d_fresh/(d_fresh+d_fatigued), 15 s trailing mean, alarm at 0.5 (latched)
+Fitted on one in every 3 of 41832 windows (t >= 20 s), 145 trials, 13 subjects (Cerqueira main set); no labels used
+Reloaded model = fitted model: max |d score| = 0
+In-sample AUC (optimistic, not the result): pooled 0.719; test (new person + new exercise) per-subject 0.727, pooled 0.724
+In-sample alarm: useful (20-180 s) 53%, too early 27%, late/missed 20%, median lead 124 s
+The two states (centres in input units; MNF/MDF/RMS in % of the first 20 s, RMSmvc in % of MVC):
+  input              fresh  fatigued
+  T_MNFrel            98.6      88.1
+  T_MDFrel            98.7      86.2
+  T_RMSrel            91.3     120.2
+  T_RMSmvc            11.8      27.6
+  H_MNFrel            98.5      90.0
+  H_MDFrel            98.5      88.6
+  H_RMSrel           101.0     124.8
+  H_RMSmvc             4.7       9.1
+Share of all windows nearer the fatigued centre: 46%

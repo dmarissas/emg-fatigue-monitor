@@ -5,7 +5,7 @@ function S = fm_step(R, i, P)
 %     S.t            current time (end of window i, s)
 %     S.emgT, S.emg, S.env   last P.app.emgShowSec seconds of target EMG
 %     S.tc, S.trend  trend so far (windows 1..i), % of start
-%     S.ps           smoothed warning score (model output for "ends within 60 s") so far
+%     S.ps           smoothed fatigue score (0 = at the fresh centre, 1 = at the fatigued centre) so far
 %     S.pNow         current smoothed P (NaN during the baseline)
 %     S.alarm        true from the first window with ps >= threshold on
 %     S.status       'baseline' | 'ok' | 'warning'
@@ -26,13 +26,13 @@ function S = fm_step(R, i, P)
         S.message = sprintf('Measuring personal baseline (%.0f of %d s)', S.t, R.minTimeSec);
     elseif S.alarm
         S.status = 'warning';
-        % the score ranks windows (balanced class weights); it is not a calibrated probability.
-        % The alarm fires a median of about 2 minutes before the end (Step N6b), hence 'few minutes'.
-        S.message = sprintf('WARNING: exhaustion likely within the next few minutes (warning score %.2f, alarm since %.0f s)', ...
+        % score >= 0.5: the window is nearer the fatigued state than the fresh one (k-means, no labels).
+        % The alarm fires about 2 minutes before the end (classify_unsupervised_warning.m), hence 'few minutes'.
+        S.message = sprintf('WARNING: fatigued state, exhaustion likely within the next few minutes (fatigue score %.2f, alarm since %.0f s)', ...
             S.pNow, R.alarmT);
     else
         S.status = 'ok';
-        S.message = sprintf('OK: warning score %.2f (alarm at %.2f)', S.pNow, R.threshold);
+        S.message = sprintf('OK: fresh state (fatigue score %.2f, alarm at %.2f)', S.pNow, R.threshold);
     end
     S.done = i == n;
     if S.done
