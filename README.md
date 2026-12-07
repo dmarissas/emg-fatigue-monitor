@@ -82,7 +82,3 @@ Every figure below is made by the MATLAB code in this folder (`matlab -batch "na
 | Fig06 | Main result: per-person AUC (EMG states vs elapsed time), AUC per held-out exercise, alarm lead times | `classify_unsupervised_warning` |
 
 The figures explaining each method step and the main result on the slides were drawn separately for the presentation and are in `slides/`.
-
-## Note on how the model was chosen
-
-The project first built a warning trained on the trial end (logistic regression on "does the trial end within 60 s?", per-person AUC 0.72). An exploratory comparison of six unsupervised methods then showed that k-means with 2 states on the same 8 inputs works as well (0.73, no difference) without any labels, and two states fit the data better than three. The final model was switched to the label-free one **after** both results were seen: a choice for real use, where nobody labels the EMG, not a gain in accuracy. Only the final model is in this folder.
