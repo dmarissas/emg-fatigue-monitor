@@ -14,7 +14,7 @@ NCKU Medical Computer final project.
 
 **Dataset:** Cerqueira et al. 2024 (*Sensors* 24:8081). 13 adults, 12 dynamic arm trials each (6 movements × 2 arms), every trial to exhaustion. Four muscles (biceps brachii BB, anterior deltoid DA, medial deltoid DM, posterior deltoid DP) at 1259 Hz. 145 trials are used.
 
-**Main result** (`results/final_warning.txt`): k-means finds a fresh and a fatigued state in the EMG without any labels. Tested on a person **and** an exercise the model never saw, the fatigue score ranks the last 60 s before exhaustion with a mean per-person AUC of **0.73** (0.60–0.88); all 13 people are above chance (0.5). The alarm (first entry into the fatigued state) is useful (20–180 s before exhaustion) in 52% of trials, fires a median 124 s before exhaustion, and is missing in 19% of trials: a "1–3 minutes left" warning, not a countdown.
+**Main result** (`results/final_warning.txt`): k-means finds a fresh and a fatigued state in the EMG without any labels. Tested on a person **and** an exercise the model never saw, the fatigue score ranks the last 60 s before exhaustion with a mean per-person AUC of **0.73** (0.60–0.88); all 13 people are above chance (0.5). The alarm (first entry into the fatigued state) fires in 81% of trials, a median 124 s before exhaustion (middle half 75–217 s), and is missing in 19% of trials: a "1–3 minutes left" warning, not a countdown.
 
 ## The model in five steps (every second, past data only, elapsed time never an input)
 
