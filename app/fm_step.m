@@ -36,6 +36,10 @@ function S = fm_step(R, i, P)
     end
     S.done = i == n;
     if S.done
+        % shorter warning text at the end, so the whole line fits the status bar
+        if S.alarm
+            S.message = sprintf('WARNING: fatigued state (fatigue score %.2f, alarm since %.0f s)', S.pNow, R.alarmT);
+        end
         if isnan(R.lead)
             S.message = sprintf('%s | Recording ended at %.0f s: no alarm (missed)', S.message, R.ET);
         else

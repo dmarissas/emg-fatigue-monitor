@@ -1,6 +1,14 @@
 # EMG Fatigue Monitor: a label-free warning before exhaustion from surface EMG
 
-NCKU Medical Computer final project. Team: [names]
+NCKU Medical Computer final project.
+
+**Team**
+
+| Name | Student ID |
+|---|---|
+| Delfina Amarissa Sumanang 鄧志美 | P86157210 |
+| Timothy Adamentha Tarigan 唐廷安 | P86157244 |
+| Habibah Dian Khalifah 柯雅妍 | P86157228 |
 
 **Goal:** warn before exhaustion (the moment a person can no longer continue an exercise) from surface EMG alone, without fatigue labels, also on an exercise the model has never seen.
 

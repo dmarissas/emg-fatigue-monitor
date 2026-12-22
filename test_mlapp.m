@@ -3,7 +3,7 @@
 %      App Designer) reads it without errors; component names, Positions and
 %      callbacks are as in app/layout_table.md.
 %   B. The app runs: load S1 T6 (the demo trial), play at x60 to the end, and the status line
-%      reports the alarm 66 s before exhaustion (as in Fig04_app_end.png).
+%      reports the alarm 102 s before exhaustion (as in Fig04_app_end.png).
 %   C. Closing the window removes the playback timer.
 % Log: results/test_mlapp.txt
 
