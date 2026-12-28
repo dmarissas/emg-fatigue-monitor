@@ -10,6 +10,8 @@ NCKU Medical Computer final project.
 | Timothy Adamentha Tarigan 唐廷安 | P86157244 |
 | Habibah Dian Khalifah 柯雅妍 | P86157228 |
 
+**Note:** the GitHub repository (<https://github.com/dmarissas/emg-fatigue-monitor>) holds only the code and this README. The feature table, the app model, the demo data, the results, the figures and the report are in the submitted ZIP file; the steps below assume that full folder.
+
 **Goal:** warn before exhaustion (the moment a person can no longer continue an exercise) from surface EMG alone, without fatigue labels, also on an exercise the model has never seen.
 
 **Dataset:** Cerqueira et al. 2024 (*Sensors* 24:8081). 13 adults, 12 dynamic arm trials each (6 movements × 2 arms), every trial to exhaustion. Four muscles (biceps brachii BB, anterior deltoid DA, medial deltoid DM, posterior deltoid DP) at 1259 Hz. 145 trials are used.
@@ -42,6 +44,7 @@ NCKU Medical Computer final project.
 | `features/` | Ready-made feature table of all 145 trials, so the analyses run without the raw data |
 | `data/cerqueira/` | **Raw data of 3 demo trials only** (see below) |
 | `results/` | Printouts of the main analysis, the two checks and the app tests; `figures/` holds the figures made by the MATLAB code in this folder |
+| `report/` | The final report (`Final Project Report_Group 1_Medical Computer.pdf` and `.docx`) |
 | `report_figures/` | The 11 figures of the final report, in report order (see "Figures" below) |
 | `slides/` | The final presentation |
 
