@@ -1,0 +1,8 @@
+Per-person AUC of the final model (held-out scores) and of elapsed time, under four definitions of "near the end"
+41832 windows, 13 subjects
+
+Near the end means                           | EMG score: mean (min-max), above 0.5 | elapsed time: mean (min-max) | EMG - time: D [95% CI], p, EMG higher
+last 60 s (planned, primary) (positives 20.4%) | 0.727 (0.60-0.88), 13 of 13 | 0.604 (0.44-0.80) | +0.122 [+0.034, +0.214], p = 0.0291, 10 of 13
+last 120 s (planned, second check) (positives 38.5%) | 0.739 (0.54-0.92), 13 of 13 | 0.581 (0.39-0.78) | +0.158 [+0.065, +0.258], p = 0.0088, 11 of 13
+last 20% of each trial (added afterwards) (positives 21.1%) | 0.671 (0.58-0.83), 13 of 13 | 0.817 (0.76-0.88) | -0.147 [-0.187, -0.101], p = 0.0005, 1 of 13
+no cut-off: concordance index (added afterwards) | 0.657 (0.55-0.81), 13 of 13 | 0.602 (0.50-0.70) | +0.055 [+0.008, +0.102], p = 0.0491, 9 of 13

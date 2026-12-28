@@ -37,9 +37,12 @@ NCKU Medical Computer final project.
 | `save_exhaustion_model.m` | Saves the app model (after the main analysis) |
 | `test_app_logic.m` | Checks that the app gives exactly the analysis numbers (needs the full dataset) |
 | `analysis_fatigue_phases.m`, `make_app_screenshots.m`, `test_mlapp.m` | Make the figures in `results/figures/` (see "Figures" below) |
+| `classify_freq_only_warning.m` | Check: the same test with the 4 frequency inputs only (MNF, MDF), compared with the final 8-input model (needs `results/final_warning.mat`) |
+| `check_near_end_definitions.m` | Check: the result under four definitions of "near the end" (last 60 s, last 120 s, last 20% of each trial, no cut-off), from the saved scores in `results/final_warning.mat` |
 | `features/` | Ready-made feature table of all 145 trials, so the analyses run without the raw data |
 | `data/cerqueira/` | **Raw data of 3 demo trials only** (see below) |
-| `results/` | Printouts of the main analysis and the app tests; `figures/` holds the figures made by the MATLAB code in this folder |
+| `results/` | Printouts of the main analysis, the two checks and the app tests; `figures/` holds the figures made by the MATLAB code in this folder |
+| `report_figures/` | The 11 figures of the final report, in report order (see "Figures" below) |
 | `slides/` | The final presentation |
 
 ## Demo data
@@ -71,6 +74,8 @@ Needs MATLAB R2026a (or close) with the Signal Processing Toolbox and the Statis
 |---|---|---|
 | 1 | `classify_unsupervised_warning` | `results/final_warning.txt`: per-person AUC 0.727; `results/final_warning.mat`; Fig06 |
 | 2 | `save_exhaustion_model` (after step 1) | `app/exhaustion_model.mat`, `results/exhaustion_model_check.txt` (the two centres) |
+| 3 | `classify_freq_only_warning` (after step 1) | `results/freq_only_warning.txt`: frequency inputs only, AUC 0.687 vs 0.727; Fig07 |
+| 4 | `check_near_end_definitions` (after step 1) | `results/near_end_definitions.txt`: EMG and elapsed time under four definitions of "near the end" |
 
 **3. Figures:** see "Figures" below.
 
@@ -88,5 +93,6 @@ Every figure below is made by the MATLAB code in this folder (`matlab -batch "na
 | Fig02–Fig04 | The app on S1 T6: baseline, just before the alarm, end | `make_app_screenshots` |
 | Fig05 | The App Designer app at the end of S1 T6 | `test_mlapp` (also writes `results/test_mlapp.txt`) |
 | Fig06 | Main result: per-person AUC (EMG states vs elapsed time), AUC per held-out exercise, alarm lead times | `classify_unsupervised_warning` |
+| Fig07 | Frequency inputs only vs the final model: per-person AUC, AUC per held-out exercise, alarm lead times | `classify_freq_only_warning` |
 
-The figures explaining each method step and the main result on the slides were drawn separately for the presentation and are in `slides/`.
+The figures explaining each method step and the main result were drawn separately (in Python) for the presentation and the report, from the feature table and `results/final_warning.mat`; nothing was refitted. The report's 11 figures are in `report_figures/`, numbered as in the report. Figure05 is Fig01 and Figure11 is Fig04; the other nine are not remade by the code in this folder.
