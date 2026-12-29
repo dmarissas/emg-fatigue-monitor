@@ -32,13 +32,12 @@ NCKU Medical Computer final project.
 
 | Folder / file | Contents |
 |---|---|
-| `app/` | The app: `EMGFatigueMonitorApp.mlapp` (App Designer), the same app as code (`EMG_Fatigue_Monitor.m`), its logic (`fm_*.m`) and the model (`exhaustion_model.mat`: the two state centres fitted on all 13 people, plus the 78 held-out models of the test for honest demos) |
+| `app/` | The app: `EMGFatigueMonitorApp.mlapp` (App Designer), its logic (`fm_*.m`) and the model (`exhaustion_model.mat`: the two state centres fitted on all 13 people, plus the 78 held-out models of the test for honest demos) |
 | `lib/` | Shared functions: loading, filtering, features, model inputs, k-means states and score. `fatigue_params.m` holds every setting |
 | `build_features.m` | Builds the feature table from the full raw dataset |
 | `classify_unsupervised_warning.m` | **Main analysis:** the new-person, new-exercise test |
 | `save_exhaustion_model.m` | Saves the app model (after the main analysis) |
-| `test_app_logic.m` | Checks that the app gives exactly the analysis numbers (needs the full dataset) |
-| `analysis_fatigue_phases.m`, `make_app_screenshots.m`, `test_mlapp.m` | Make the figures in `results/figures/` (see "Figures" below) |
+| `analysis_fatigue_phases.m` | Makes Fig01 in `results/figures/` (see "Figures" below) |
 | `classify_freq_only_warning.m` | Check: the same test with the 4 frequency inputs only (MNF, MDF), compared with the final 8-input model (needs `results/final_warning.mat`) |
 | `check_near_end_definitions.m` | Check: the result under four definitions of "near the end" (last 60 s, last 120 s, last 20% of each trial, no cut-off), from the saved scores in `results/final_warning.mat` |
 | `features/` | Ready-made feature table of all 145 trials, so the analyses run without the raw data |
@@ -60,9 +59,11 @@ The full raw dataset is about 13 GB, so only the trials used in the demo are inc
 
 Any other subject/trial in the app needs the full dataset. To add it, download the Cerqueira 2024 dataset (Zenodo, doi:10.5281/zenodo.14182446) into `data/cerqueira/` with the same layout: `emg/sEMG_data/subject_N/trial_M.csv`, `emg/sEMG_data/subject_N/MVC/`, `labels/self_perceived_fatigue_index/subject_N/`. The label files are only read for display; the model does not use them.
 
+If you choose a subject/trial whose data is not in `data/cerqueira/`, the app does not crash. A popup ("Trial data not available") says which files are missing, lists the trials that are available, and points to the dataset download. The status bar turns yellow ("No data for Subject X, Trial Y - choose another trial"), the plots are cleared, and Play does nothing until a trial with data is loaded. The list of available trials is read from the folder, so it updates when you add more data. The check is in `app/fm_load_trial.m`.
+
 ## How to run
 
-Needs MATLAB R2026a (or close) with the Signal Processing Toolbox and the Statistics and Machine Learning Toolbox. Open MATLAB in this folder, or run `matlab -batch "name"` from a terminal in this folder.
+Needs MATLAB R2025b or later with the Signal Processing Toolbox. The app runs without the Statistics and Machine Learning Toolbox; the analysis scripts (which fit k-means) still need it. Open MATLAB in this folder, or run `matlab -batch "name"` from a terminal in this folder.
 
 **1. App demo (works with this folder as it is)**
 1. Open `app/EMGFatigueMonitorApp.mlapp` in App Designer and press Run (or type `cd app` then `EMGFatigueMonitorApp`).
@@ -84,17 +85,16 @@ Needs MATLAB R2026a (or close) with the Signal Processing Toolbox and the Statis
 
 **4. With the full dataset only**
 - `build_features` rebuilds `features/features_all.mat` from all raw trials (takes long).
-- `test_app_logic` checks the app against the analysis on 6 trials (log: `results/test_app_logic.txt`).
 
 ## Figures
 
-Every figure below is made by the MATLAB code in this folder (`matlab -batch "name"`). Figures in `results/figures/`:
+Fig01, Fig06 and Fig07 are made by the MATLAB code in this folder (`matlab -batch "name"`). Figures in `results/figures/`:
 
 | Figure | Shows | Made by |
 |---|---|---|
 | Fig01 | MNF of the target muscle through the trials: fatigue is visible | `analysis_fatigue_phases` (also writes `results/step2b_stats.txt`) |
-| Fig02–Fig04 | The app on S1 T6: baseline, just before the alarm, end | `make_app_screenshots` |
-| Fig05 | The App Designer app at the end of S1 T6 | `test_mlapp` (also writes `results/test_mlapp.txt`) |
+| Fig02–Fig04 | The app on S1 T6: baseline, just before the alarm, end | screenshots of the app (the script that made them was removed) |
+| Fig05 | The App Designer app at the end of S1 T6 | screenshot of the app (the script that made it was removed) |
 | Fig06 | Main result: per-person AUC (EMG states vs elapsed time), AUC per held-out exercise, alarm lead times | `classify_unsupervised_warning` |
 | Fig07 | Frequency inputs only vs the final model: per-person AUC, AUC per held-out exercise, alarm lead times | `classify_freq_only_warning` |
 

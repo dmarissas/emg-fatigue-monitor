@@ -8,6 +8,7 @@ function s = kmeans_score(mdl, X)
 %   units. Each row is scored on its own, so the score is causal.
 
     Z = (X - mdl.mu)./mdl.sd;
-    d = pdist2(Z, mdl.C);
+    % Euclidean distance to each centre (base MATLAB, no toolbox needed)
+    d = [sqrt(sum((Z - mdl.C(1, :)).^2, 2)), sqrt(sum((Z - mdl.C(2, :)).^2, 2))];
     s = d(:, 1)./(d(:, 1) + d(:, 2));
 end

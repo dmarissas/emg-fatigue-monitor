@@ -19,8 +19,8 @@ function R = fm_prepare(D, model, mode, P)
 %   Every value at window i depends only on the EMG up to the end of
 %   window i (plus the first 20 s as the personal baseline), so stepping
 %   through R with FM_STEP is the same as computing it live. Zero-phase
-%   filtering only touches a few samples at the very end; test_app_logic.m
-%   checks this.
+%   filtering only touches a few samples at the very end; this was
+%   checked against the analysis code.
 %
 %   R fields (one row per kept window, sensor-flat windows dropped):
 %     tc        window centre (s);  ET  end of the recording (s)
